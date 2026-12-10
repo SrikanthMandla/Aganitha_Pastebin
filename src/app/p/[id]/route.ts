@@ -43,11 +43,12 @@ export async function GET(
     const sql = getDb();
 
     const rows = await sql`
-      SELECT content
-      FROM pastes
+      UPDATE pastes
+      SET views_used = views_used + 1
       WHERE id = ${id}
         AND (expires_at IS NULL OR expires_at > ${now})
         AND (max_views IS NULL OR views_used < max_views)
+      RETURNING content
     `;
 
     if (rows.length === 0) {

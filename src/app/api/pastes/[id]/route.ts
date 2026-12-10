@@ -74,7 +74,10 @@ export async function GET(
     const remainingViews =
       paste.max_views === null
         ? null
-        : Number(paste.max_views) - Number(paste.views_used);
+        : Math.max(
+            0,
+            Number(paste.max_views) - Number(paste.views_used),
+          );
 
     return NextResponse.json({
       content: paste.content,

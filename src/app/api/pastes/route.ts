@@ -5,9 +5,29 @@ import { ensureSchema } from "@/lib/schema";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    let body: unknown;
 
-    const { content, ttl_seconds, max_views } = body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Request body must be valid JSON" },
+        { status: 400 },
+      );
+    }
+
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Request body must be a JSON object" },
+        { status: 400 },
+      );
+    }
+
+    const { content, ttl_seconds, max_views } = body as {
+      content?: unknown;
+      ttl_seconds?: unknown;
+      max_views?: unknown;
+    };
 
     // Validate content
     if (typeof content !== "string" || content.trim().length === 0) {
@@ -20,7 +40,9 @@ export async function POST(request: NextRequest) {
     // Validate TTL
     if (
       ttl_seconds !== undefined &&
-      (!Number.isInteger(ttl_seconds) || ttl_seconds < 1)
+      (typeof ttl_seconds !== "number" ||
+        !Number.isInteger(ttl_seconds) ||
+        ttl_seconds < 1)
     ) {
       return NextResponse.json(
         { error: "ttl_seconds must be a positive integer" },
@@ -31,7 +53,9 @@ export async function POST(request: NextRequest) {
     // Validate max views
     if (
       max_views !== undefined &&
-      (!Number.isInteger(max_views) || max_views < 1)
+      (typeof max_views !== "number" ||
+        !Number.isInteger(max_views) ||
+        max_views < 1)
     ) {
       return NextResponse.json(
         { error: "max_views must be a positive integer" },

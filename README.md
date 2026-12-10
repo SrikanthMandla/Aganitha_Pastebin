@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pastebin Lite
 
-## Getting Started
+Pastebin Lite is a Next.js application for creating text pastes and sharing
+links that can expire by time or by the number of views.
 
-First, run the development server:
+## Run locally
+
+Requirements: Node.js 20 or newer.
+
+1. Copy `.env.example` to `.env.local`.
+2. Set `DATABASE_URL` to a PostgreSQL or Neon PostgreSQL connection string.
+3. Install and start:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Set `TEST_MODE=1` to enable deterministic expiry testing with the
+`x-test-now-ms` request header.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Persistence
 
-## Learn More
+The application uses Neon PostgreSQL through `@neondatabase/serverless`.
+The `pastes` table is created automatically on the first application request,
+so deployment does not require manual migrations or shell access.
 
-To learn more about Next.js, take a look at the following resources:
+## API routes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `GET /api/healthz`
+- `POST /api/pastes`
+- `GET /api/pastes/:id`
+- `GET /p/:id`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+View counts are consumed atomically with PostgreSQL updates. TTL and view
+constraints are checked together when a paste is retrieved.
